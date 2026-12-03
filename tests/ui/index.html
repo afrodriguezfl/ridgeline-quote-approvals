@@ -137,6 +137,7 @@ function cmpTable(exp, act) {
     if (f === "specialist_review_flags") { same = act && flagLines(exp) === flagLines(act); e = "lines " + flagLines(exp); a = act ? "lines " + flagLines(act) + "  " + short(act[f], 300) : "-"; }
     else if (typeof e === "number") same = typeof a === "number" && Math.abs(a - e) < (f === "net_total" ? 0.0001 : 0.0051);
     else same = a === e;
+    if (f === "net_total" || f === "effective_discount_pct") { e = typeof e === "number" ? e.toFixed(2) : e; a = typeof a === "number" ? a.toFixed(2) : a; }
     return `<tr><td>${f}</td><td>${esc(short(e))}</td><td>${esc(short(a, 400))}</td><td class="${same ? "ok" : "bad"}">${same ? "match" : "MISMATCH"}</td></tr>`;
   }).join("") + `</table>`;
 }

@@ -147,3 +147,25 @@ flowchart LR
   - **A simple approval screen** for specialists and managers.
   - **Approved-quote handoff to Ops:** an export or webhook that the Ops team can build its SAP integration on.
   - **A draft-to-approval dashboard,** plus a circuit breaker on the stock API so an outage fails fast.
+- **Independent validation, and the gaps still to close before shipping (not done yet)**
+  - **How it was validated:** a second AI agent, a separate Claude Code session run as an Orca worker, wrote its own test suite (`tests/validator/`, 82 tests) and a localhost validation page (`tests/validation_ui.py`). It worked only from `approval_rules.md`, the `CHALLENGE.md` output format and the agreed CLI/API contract, without reading our code. It then ran that evaluation through our solution as a black box.
+  - **Verdict on the submitted version: CORRECT.**
+    - All 82 tests pass.
+    - `outputs/routing_results.json` matches the agent's own hand-computed values on 10/10 drafts.
+    - The live simulation matches 10/10 drafts and all 9 approval steps, both normally and with the stock API down.
+    - Full report: [`tests/VALIDATION_REPORT.md`](tests/VALIDATION_REPORT.md).
+  - **Run it:** `.venv/Scripts/python -m pytest tests -q`, or `.venv/Scripts/python tests/validation_ui.py` and open http://127.0.0.1:8765 for the **Run validation** and **Run simulation** buttons (with an outage toggle).
+  - **Gaps the validator found that we have not fixed yet.** None of them breaks a written rule or changes a sample result, but all of them must be completed before the solution ships:
+    1. **Unknown customer:** it is routed to an arbitrary regional manager (U01). It should get no approver and a whole-quote flag, or be refused.
+    2. **Process request without a `drafts` list:** it falls back to the default file and overwrites `outputs/routing_results.json`. It should return 422.
+    3. **Business date:** "today" follows the offset of `--now`; a UTC time gives the UTC date. It should use Ridgeline's business time zone (Central).
+    4. **Shared state database:** running the CLI and the API on the same one crashes on Windows while the reporting copy is rebuilt. Use a per-process copy, or skip the rebuild when the export is unchanged.
+    5. **Changed draft, same `draft_id`:** it is silently ignored (the old result is returned). It should be detected with a content hash and reported (409 or a flag).
+    6. **No input validation:** empty lines, negative quantities, a discount over 100% and a missing extraction confidence are accepted. Validate the draft schema (pydantic) and reject or flag bad drafts.
+    7. **Self-approval:** a specialist can approve a quote they prepared. Add a four-eyes rule (specialist ≠ `prepared_by`), using the specialist backups in `approvers.csv`.
+    8. **Not atomic:** a decision and its audit entry are not one database transaction. Wrap each decision, and each processed draft, in a single transaction.
+    9. **Duplicate window:** it looks both ways (±24 h). It should only match an original received in the previous 24 hours.
+  - **Questions for Ridgeline, from the same review:**
+    - **Partial stock:** DQ-24101 needs 30 of a part, but no single warehouse has 30 (25 + 28). Rule 9 does not flag this.
+    - **Duplicate with a different discount:** is it a duplicate or a new version of the quote?
+    - **Who changed the rules:** rules edits are audited as the system user. Who edited the file should come from git and pull-request review.

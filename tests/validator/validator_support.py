@@ -35,7 +35,8 @@ MOCK_STOCK_API = ROOT / "mock_stock_api.py"
 FLAKY_STOCK_SERVER = Path(__file__).resolve().parent / "flaky_stock_server.py"
 
 DEFAULT_NOW = "2026-10-12T09:30:00-05:00"  # approval_rules.md: Monday 2026-10-12 09:30 Central
-SERVICE_ENV_VARS = ("STOCK_API_URL", "REPORTING_DATA_DIR", "STATE_DB_PATH", "RULES_PATH", "BUSINESS_NOW")
+# The five agreed variables, plus DRAFTS_PATH/OUTPUT_PATH which the service also reads (see .env.example).
+SERVICE_ENV_VARS = ("STOCK_API_URL", "REPORTING_DATA_DIR", "STATE_DB_PATH", "RULES_PATH", "BUSINESS_NOW", "DRAFTS_PATH", "OUTPUT_PATH")
 REPORTING_FILES = ("products.csv", "customers.csv", "contract_prices.csv", "approvers.csv", "export_metadata.json")
 
 RESULT_KEYS = {
@@ -624,7 +625,10 @@ def start_flaky_stock(workdir: Path, fail_first_n: int, fixture: dict | None = N
 def start_api(workdir: Path, *, stock_url: str, state_db: Path, data_dir: Path = REPORTING_DB, now: str = DEFAULT_NOW) -> ManagedProcess:
     """Start the service's HTTP API (black box) with uvicorn, configured only through the agreed env vars."""
     port = free_port()
-    env = clean_env(STOCK_API_URL=stock_url, REPORTING_DATA_DIR=str(data_dir), STATE_DB_PATH=str(state_db), BUSINESS_NOW=now)
+    # OUTPUT_PATH points at the temp folder so that the API can never overwrite the project's
+    # outputs/routing_results.json (a body without "drafts" makes the service write its --out file).
+    env = clean_env(STOCK_API_URL=stock_url, REPORTING_DATA_DIR=str(data_dir), STATE_DB_PATH=str(state_db), BUSINESS_NOW=now,
+                    OUTPUT_PATH=str(Path(workdir) / "api_output.json"))
     mp = ManagedProcess(
         [PYTHON, "-m", "uvicorn", "app.api:app", "--host", "127.0.0.1", "--port", str(port)],
         ROOT,
