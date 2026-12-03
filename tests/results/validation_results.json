@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T06:52:54+00:00",
+  "generated_at": "2026-12-03T07:02:54+00:00",
   "command": "python.exe -m pytest tests -q -p no:cacheprovider",
-  "duration_s": 48.7,
+  "duration_s": 48.5,
   "summary": {
     "passed": 82,
     "failed": 0,
@@ -17,7 +17,7 @@
       "rule": "Interface contract: GET /health -> 200",
       "description": "The service's health endpoint answers 200.",
       "outcome": "passed",
-      "duration_s": 4.424,
+      "duration_s": 3.726,
       "message": "",
       "details": ""
     },
@@ -39,7 +39,7 @@
       "rule": "Rule 1 / CHALLENGE.md: no quote is approved without a person; every non-duplicate quote starts pending_specialist",
       "description": "GET /quotes/{id} after processing: routing fields present, approval_state pending_specialist, approvals is a list.",
       "outcome": "passed",
-      "duration_s": 0.025,
+      "duration_s": 0.029,
       "message": "",
       "details": ""
     },
@@ -61,7 +61,7 @@
       "rule": "Rule 1 + roles: specialist-only quote (DQ-24101) needs a quote specialist; a manager or unknown actor is refused (403); after approval further decisions are 409",
       "description": "DQ-24101: U01 -> 403, X99 -> 403, S02 approve -> approved, S03 approve again -> 409.",
       "outcome": "passed",
-      "duration_s": 0.038,
+      "duration_s": 0.041,
       "message": "",
       "details": ""
     },
@@ -72,7 +72,7 @@
       "rule": "Rules 1 and 7: DQ-24106 (net 47,652, Central) needs specialist then backup U04; the out-of-office manager U02, the VP and specialists are refused at the approver step (403)",
       "description": "DQ-24106: U04 before specialist -> 403; S02 -> pending_approver; U02/U05/S01 -> 403; U04 -> approved; again -> 409.",
       "outcome": "passed",
-      "duration_s": 0.06,
+      "duration_s": 0.067,
       "message": "",
       "details": ""
     },
@@ -83,7 +83,7 @@
       "rule": "Approval table: DQ-24107 (effective 15.38%, West) needs regional manager U01; the East manager U03 is refused",
       "description": "DQ-24107: S02 -> pending_approver; U03 -> 403; U01 -> approved.",
       "outcome": "passed",
-      "duration_s": 0.032,
+      "duration_s": 0.036,
       "message": "",
       "details": ""
     },
@@ -94,7 +94,7 @@
       "rule": "Agreed workflow: reject at the approver step -> rejected; later decisions -> 409 (DQ-24104, VP U05)",
       "description": "DQ-24104: S01 -> pending_approver; U01 -> 403; U05 reject -> rejected; U05 approve -> 409.",
       "outcome": "passed",
-      "duration_s": 0.037,
+      "duration_s": 0.039,
       "message": "",
       "details": ""
     },
@@ -105,7 +105,7 @@
       "rule": "Agreed workflow: reject at the specialist step -> rejected; the manager can no longer approve (409)",
       "description": "DQ-24102: S03 reject -> rejected; U01 approve -> 409; S01 approve -> 409.",
       "outcome": "passed",
-      "duration_s": 0.026,
+      "duration_s": 0.027,
       "message": "",
       "details": ""
     },
@@ -116,7 +116,7 @@
       "rule": "Rule 11: a duplicate gets no approval request; any decision on it -> 409",
       "description": "DQ-24110 is shown as duplicate of DQ-24102 and every decision on it is 409.",
       "outcome": "passed",
-      "duration_s": 0.015,
+      "duration_s": 0.013,
       "message": "",
       "details": ""
     },
@@ -127,7 +127,7 @@
       "rule": "Stubbed authentication: a decision without X-Actor-Id or with an invalid decision value is refused and changes nothing",
       "description": "DQ-24105: no X-Actor-Id -> 4xx; decision 'maybe' -> 4xx; state stays pending_specialist.",
       "outcome": "passed",
-      "duration_s": 0.017,
+      "duration_s": 0.012,
       "message": "",
       "details": ""
     },
@@ -138,7 +138,7 @@
       "rule": "Rule 12 + CHALLENGE.md 'every action is recorded in an audit log': processing and each decision recorded with who, what, when, before/after approval_state",
       "description": "DQ-24109 (routed to backup U04): audit has processing entries, then S01 and U04 decisions with before/after states.",
       "outcome": "passed",
-      "duration_s": 0.039,
+      "duration_s": 0.036,
       "message": "",
       "details": ""
     },
@@ -149,7 +149,7 @@
       "rule": "Rule 12: a specialist-only approval is audited with actor and before/after state",
       "description": "DQ-24108: S01 approves; audit has an S01 entry pending_specialist -> approved.",
       "outcome": "passed",
-      "duration_s": 0.02,
+      "duration_s": 0.019,
       "message": "",
       "details": ""
     },
@@ -160,7 +160,7 @@
       "rule": "Interface contract + rule 11: re-posting a draft is idempotent (same row, not a duplicate of itself)",
       "description": "POST /drafts/process with DQ-24103 alone gives the same row as in the full run.",
       "outcome": "passed",
-      "duration_s": 0.007,
+      "duration_s": 0.006,
       "message": "",
       "details": ""
     },
@@ -171,7 +171,7 @@
       "rule": "DATA_PACK.md: the API run must not write to the reporting database",
       "description": "reporting_db/ is byte-identical after all API calls in this module.",
       "outcome": "passed",
-      "duration_s": 0.005,
+      "duration_s": 0.004,
       "message": "",
       "details": ""
     },
@@ -182,7 +182,7 @@
       "rule": "Rule 11 + agreed decision: same rfq_id and same lines in a different order, 1 h later -> duplicate row copying the original's totals, approver null, flags [], duplicate_of original",
       "description": "DQ-D-REORDERED is a duplicate of DQ-D-ORIG (line order ignored).",
       "outcome": "passed",
-      "duration_s": 0.902,
+      "duration_s": 0.854,
       "message": "",
       "details": ""
     },
@@ -237,7 +237,7 @@
       "rule": "Rule 11 across runs: the state DB remembers drafts, so a resubmission in a later run is still a duplicate",
       "description": "Run 1 processes the original, run 2 (same state DB) only the resubmission.",
       "outcome": "passed",
-      "duration_s": 1.138,
+      "duration_s": 1.17,
       "message": "",
       "details": ""
     },
@@ -248,7 +248,7 @@
       "rule": "Interface contract: --reset wipes the state DB, so the earlier original is forgotten",
       "description": "After --reset the resubmission is routed as a new quote.",
       "outcome": "passed",
-      "duration_s": 1.292,
+      "duration_s": 1.321,
       "message": "",
       "details": ""
     },
@@ -259,7 +259,7 @@
       "rule": "Interface contract + rule 11: processing the same draft_id again is idempotent, never a duplicate of itself",
       "description": "The original processed in two runs with the same state DB gives the same row both times.",
       "outcome": "passed",
-      "duration_s": 1.183,
+      "duration_s": 1.174,
       "message": "",
       "details": ""
     },
@@ -270,7 +270,7 @@
       "rule": "Validator self-check: hand-computed flag cases == oracle",
       "description": "The expected flag lines and routing of every flag case agree with the validator's oracle.",
       "outcome": "passed",
-      "duration_s": 0.003,
+      "duration_s": 0.004,
       "message": "",
       "details": ""
     },
@@ -281,7 +281,7 @@
       "rule": "approval_rules.md Rule 8: extraction_confidence below 0.85 is flagged (0.84 yes, 0.85 no)",
       "description": "Flag line values, status and approver for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 3.163,
+      "duration_s": 3.215,
       "message": "",
       "details": ""
     },
@@ -303,7 +303,7 @@
       "rule": "approval_rules.md Rule 9: part not found in the stock API (404 / not_found) is flagged",
       "description": "Flag line values, status and approver for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.0,
       "message": "",
       "details": ""
     },
@@ -358,7 +358,7 @@
       "rule": "approval_rules.md Rule 10: reporting export older than 36 h -> whole-quote flag (line null)",
       "description": "A specialist-only and a manager quote, both get (or both do not get) a line-null flag; routing unchanged.",
       "outcome": "passed",
-      "duration_s": 0.733,
+      "duration_s": 0.831,
       "message": "",
       "details": ""
     },
@@ -369,7 +369,7 @@
       "rule": "approval_rules.md Rule 10: reporting export 35.5 h old is not stale -> no whole-quote flag",
       "description": "A specialist-only and a manager quote, both get (or both do not get) a line-null flag; routing unchanged.",
       "outcome": "passed",
-      "duration_s": 0.698,
+      "duration_s": 0.761,
       "message": "",
       "details": ""
     },
@@ -402,7 +402,7 @@
       "rule": "approval_rules.md: Tier 1: discount <= 15% and net < 25,000 -> quote specialist only",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 1.33,
+      "duration_s": 1.337,
       "message": "",
       "details": ""
     },
@@ -413,7 +413,7 @@
       "rule": "approval_rules.md: Tier 1 boundary: exactly 15.00% is '15% or less' -> specialist only",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.0,
       "message": "",
       "details": ""
     },
@@ -424,7 +424,7 @@
       "rule": "approval_rules.md: Tier 2: discount over 15% up to 25% -> regional manager (West = U01)",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.0,
       "message": "",
       "details": ""
     },
@@ -435,7 +435,7 @@
       "rule": "approval_rules.md: Tier 2 boundary: exactly 25.00% is 'up to 25%' -> regional manager, not VP",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -468,7 +468,7 @@
       "rule": "approval_rules.md: Tier 2 via net total: net >= 25,000 with a low discount -> regional manager",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -479,7 +479,7 @@
       "rule": "approval_rules.md: Tier 2 boundary: net exactly 25,000.00 is '$25,000 or more' -> regional manager",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.0,
       "message": "",
       "details": ""
     },
@@ -512,7 +512,7 @@
       "rule": "approval_rules.md: Rule 7: Central manager U02 is out of office today -> backup U04",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -589,7 +589,7 @@
       "rule": "approval_rules.md: Money rule: line 2.90 x 1 x 0.85 = 2.465 rounds half-up to 2.47 (14.83% -> specialist; 2.46 would give 15.17% -> manager)",
       "description": "Status, approver, net total and effective discount for one purpose-built draft.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -611,7 +611,7 @@
       "rule": "approval_rules.md Rule 7: no absence -> the regional manager (no backup)",
       "description": "Regional-manager quote (20% discount) routed to the manager or the backup depending on the absence window.",
       "outcome": "passed",
-      "duration_s": 0.672,
+      "duration_s": 0.694,
       "message": "",
       "details": ""
     },
@@ -622,7 +622,7 @@
       "rule": "approval_rules.md Rule 7: absence window includes today when it ends today -> backup",
       "description": "Regional-manager quote (20% discount) routed to the manager or the backup depending on the absence window.",
       "outcome": "passed",
-      "duration_s": 0.691,
+      "duration_s": 0.677,
       "message": "",
       "details": ""
     },
@@ -633,7 +633,7 @@
       "rule": "approval_rules.md Rule 7: absence starting tomorrow does not apply today -> manager",
       "description": "Regional-manager quote (20% discount) routed to the manager or the backup depending on the absence window.",
       "outcome": "passed",
-      "duration_s": 0.752,
+      "duration_s": 0.672,
       "message": "",
       "details": ""
     },
@@ -644,7 +644,7 @@
       "rule": "approval_rules.md Rule 7: West manager U01 absent today -> backup U04",
       "description": "Regional-manager quote (20% discount) routed to the manager or the backup depending on the absence window.",
       "outcome": "passed",
-      "duration_s": 0.683,
+      "duration_s": 0.68,
       "message": "",
       "details": ""
     },
@@ -655,7 +655,7 @@
       "rule": "approval_rules.md Rule 3: valid_to == today is still valid -> contract price 8.00, no flag",
       "description": "Contract vs list price and the expired-contract flag for one customer/part.",
       "outcome": "passed",
-      "duration_s": 0.792,
+      "duration_s": 0.821,
       "message": "",
       "details": ""
     },
@@ -666,7 +666,7 @@
       "rule": "approval_rules.md Rule 3: valid_from == today is valid -> contract price 8.00, no flag",
       "description": "Contract vs list price and the expired-contract flag for one customer/part.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.0,
       "message": "",
       "details": ""
     },
@@ -688,7 +688,7 @@
       "rule": "approval_rules.md Rule 3: contract starting tomorrow is not valid today -> list price",
       "description": "Contract vs list price and the expired-contract flag for one customer/part.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -699,7 +699,7 @@
       "rule": "approval_rules.md Rule 3: an old expired row does not hide a valid current contract -> 8.00",
       "description": "Contract vs list price and the expired-contract flag for one customer/part.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -710,7 +710,7 @@
       "rule": "CHALLENGE.md Deliverable 1: the service processes the sample drafts and writes the results file",
       "description": "python -m app.process exits 0 and writes a JSON list to --out.",
       "outcome": "passed",
-      "duration_s": 0.996,
+      "duration_s": 1.034,
       "message": "",
       "details": ""
     },
@@ -721,7 +721,7 @@
       "rule": "CHALLENGE.md Deliverable 1 format: 10 objects in input order, exact field names, types, 2-decimal numbers, allowed status values, null when not applicable",
       "description": "The results file follows Deliverable 1's format exactly.",
       "outcome": "passed",
-      "duration_s": 0.004,
+      "duration_s": 0.003,
       "message": "",
       "details": ""
     },
@@ -743,7 +743,7 @@
       "rule": "approval_rules.md rules 3-11 on the sample: each row matches the validator's hand-computed values",
       "description": "One sample draft: status, net_total, effective_discount_pct, approver_id, flag lines and duplicate_of.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -765,7 +765,7 @@
       "rule": "approval_rules.md rules 3-11 on the sample: each row matches the validator's hand-computed values",
       "description": "One sample draft: status, net_total, effective_discount_pct, approver_id, flag lines and duplicate_of.",
       "outcome": "passed",
-      "duration_s": 0.001,
+      "duration_s": 0.002,
       "message": "",
       "details": ""
     },
@@ -820,7 +820,7 @@
       "rule": "approval_rules.md rules 3-11 on the sample: each row matches the validator's hand-computed values",
       "description": "One sample draft: status, net_total, effective_discount_pct, approver_id, flag lines and duplicate_of.",
       "outcome": "passed",
-      "duration_s": 0.0,
+      "duration_s": 0.001,
       "message": "",
       "details": ""
     },
@@ -853,7 +853,7 @@
       "rule": "Interface contract + rule 11: re-processing the same drafts is idempotent (no self-duplicates); --reset gives the same result",
       "description": "Processing the sample again with the same state DB (and again after --reset) gives identical rows.",
       "outcome": "passed",
-      "duration_s": 1.557,
+      "duration_s": 1.488,
       "message": "",
       "details": ""
     },
@@ -864,7 +864,7 @@
       "rule": "approval_rules.md header: process the sample as of Monday 2026-10-12 09:30 Central (the default business clock)",
       "description": "Without --now the CLI uses 2026-10-12T09:30:00-05:00, so it gives the same rows as the explicit run.",
       "outcome": "passed",
-      "duration_s": 0.996,
+      "duration_s": 0.994,
       "message": "",
       "details": ""
     },
@@ -875,7 +875,7 @@
       "rule": "Rules 7 and 10 use the business clock (--now): a week later U02 is back in office and all data is stale",
       "description": "With --now 2026-10-19T09:30-05:00: Central quotes route to U02 (OOO ended 10-16), and every quote gets a whole-quote stale-export flag.",
       "outcome": "passed",
-      "duration_s": 0.979,
+      "duration_s": 0.993,
       "message": "",
       "details": ""
     },
@@ -886,7 +886,7 @@
       "rule": "CHALLENGE.md acceptance: stock API calls are retried; 2 transient 503s must not mark anything unavailable",
       "description": "The first two stock API requests fail with 503; the full sample still matches the hand-computed table.",
       "outcome": "passed",
-      "duration_s": 5.596,
+      "duration_s": 5.78,
       "message": "",
       "details": ""
     },
@@ -897,7 +897,7 @@
       "rule": "CHALLENGE.md acceptance + Deliverable 1 example: stock API always 503 -> retried, then flagged 'unavailable' with line null; pricing/routing still done",
       "description": "Every stock API request returns 503: the service retries (more than one request) and flags the quote with line null.",
       "outcome": "passed",
-      "duration_s": 7.272,
+      "duration_s": 7.325,
       "message": "",
       "details": ""
     },
@@ -908,7 +908,7 @@
       "rule": "CHALLENGE.md acceptance: stock API unreachable (connection refused) -> flagged 'unavailable' with line null, run still succeeds",
       "description": "--stock-url points at a closed port: exit 0, quote priced and routed, one line-null flag.",
       "outcome": "passed",
-      "duration_s": 12.295,
+      "duration_s": 12.349,
       "message": "",
       "details": ""
     }
