@@ -1,0 +1,49 @@
+# --- Secrets and local settings (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# --- Local environments ---
+.venv/
+venv/
+env/
+node_modules/
+
+# --- Local databases (rebuilt from reporting_db/*.csv; audit DB is runtime state) ---
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*-wal
+*-shm
+
+# --- Python build and tool caches ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# --- Submission artifacts (built outside the repo, never committed) ---
+*.zip
+*.mp4
+
+# --- OS and editor files ---
+.DS_Store
+__MACOSX/
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Deliverables are committed on purpose: README.md, .chat-history/,
+# outputs/routing_results.json and .env.example. Do not add ignore rules
+# that match them.
