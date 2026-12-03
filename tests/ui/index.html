@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridgeline Quote Approvals - independent validation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ok:#1a7f37; --bad:#cf222e; --run:#9a6700; --mute:#57606a; --line:#d0d7de; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; color: #1f2328; background: #fff; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  header h1 { margin: 0 0 4px; font-size: 20px; }
+  header p { margin: 0; color: var(--mute); }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: calc(100vh - 80px); }
+  section { padding: 16px 24px; overflow: auto; max-height: calc(100vh - 80px); }
+  section + section { border-left: 1px solid var(--line); }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } section { max-height: none; } section + section { border-left: 0; border-top: 1px solid var(--line); } }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1f883d; background: #1f883d; color: #fff; cursor: pointer; }
+  button:disabled { background: #94d3a2; border-color: #94d3a2; cursor: default; }
+  label { color: var(--mute); }
+  .status { color: var(--mute); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .pass { background: var(--ok); } .fail { background: var(--bad); } .running { background: var(--run); } .queued { background: #8c959f; }
+  .verdict { margin: 10px 0; padding: 10px 14px; border-radius: 8px; font-weight: 600; font-size: 15px; }
+  .verdict.ok { background: #dafbe1; color: var(--ok); border: 1px solid #aceebb; }
+  .verdict.bad { background: #ffebe9; color: var(--bad); border: 1px solid #ffcecb; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #eaeef2; vertical-align: top; }
+  th { font-weight: 600; color: var(--mute); font-size: 12px; }
+  td.name { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  td.rule { color: var(--mute); font-size: 12px; }
+  .why { background: #fff8f8; border-left: 3px solid var(--bad); padding: 6px 10px; margin: 4px 0; font-size: 12px; }
+  .why pre { white-space: pre-wrap; margin: 4px 0 0; font-size: 11px; max-height: 260px; overflow: auto; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+  .card h3 { margin: 0 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .card .meta { color: var(--mute); font-size: 12px; }
+  .cmp td.ok { color: var(--ok); } .cmp td.bad { color: var(--bad); font-weight: 600; }
+  .audit { font-family: ui-monospace, Consolas, monospace; font-size: 11px; margin: 6px 0 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; max-height: 220px; overflow: auto; }
+  .audit div { padding: 1px 0; border-bottom: 1px dotted #e1e4e8; }
+  .phase { color: var(--mute); font-size: 12px; margin: 2px 0; }
+  .err { color: var(--bad); white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .counts span { margin-right: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ridgeline Quote Approvals - independent validation</h1>
+  <p>The service is a black box: it is driven only through its CLI and HTTP API. Expected values come from the validator's own calculation from approval_rules.md and the data pack, never from the service.</p>
+</header>
+<main>
+  <section id="val">
+    <h2>1. Test suite</h2>
+    <div class="controls">
+      <button id="runVal">Run validation</button>
+      <span class="status" id="valStatus">Runs <code>python -m pytest tests -q</code> and shows each test as it finishes.</span>
+    </div>
+    <div class="counts" id="valCounts"></div>
+    <div id="valVerdict"></div>
+    <table>
+      <thead><tr><th>Result</th><th>Test</th><th>Rule or requirement it checks</th><th>s</th></tr></thead>
+      <tbody id="valRows"></tbody>
+    </table>
+  </section>
+  <section id="sim">
+    <h2>2. Live simulation on the 10 sample drafts</h2>
+    <div class="controls">
+      <button id="runSim">Run simulation</button>
+      <label><input type="checkbox" id="outage"> Stock API outage (mock MOCK_FAILURE_RATE=1; slow: the service waits 2 s between retries)</label>
+    </div>
+    <div id="simVerdict"></div>
+    <div id="simPhases"></div>
+    <div id="simDrafts"></div>
+    <div id="simSteps"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const short = (v, n = 240) => { const s = typeof v === "string" ? v : JSON.stringify(v); return s && s.length > n ? s.slice(0, n) + "..." : (s ?? "null"); };
+const pill = (cls, text) => `<span class="pill ${cls}">${esc(text)}</span>`;
+
+/* ---------------- validation ---------------- */
+let valSince = 0, valTimer = null;
+const tests = new Map();   // nodeid -> {outcome, rule, message, details, duration}
+
+function valRow(nodeid) {
+  const t = tests.get(nodeid);
+  const badge = t.outcome === "passed" ? pill("pass", "PASS") : t.outcome === "failed" || t.outcome === "error" ? pill("fail", t.outcome === "error" ? "ERROR" : "FAIL")
+              : t.outcome === "running" ? pill("running", "running") : t.outcome === "skipped" ? pill("queued", "skipped") : pill("queued", "queued");
+  let why = "";
+  if (t.outcome === "failed" || t.outcome === "error") {
+    why = `<tr><td></td><td colspan="3"><div class="why"><b>Why it failed:</b> checks <i>${esc(t.rule || "(no rule recorded)")}</i>`
+        + `<pre>${esc(t.message)}</pre><details><summary>full assertion</summary><pre>${esc(t.details)}</pre></details></div></td></tr>`;
+  }
+  const name = nodeid.split("::").slice(1).join("::");
+  return `<tr><td>${badge}</td><td class="name">${esc(name)}</td><td class="rule">${esc(t.rule)}</td><td>${t.duration ?? ""}</td></tr>${why}`;
+}
+function renderVal() {
+  $("valRows").innerHTML = [...tests.keys()].map(valRow).join("");
+  const c = {passed:0, failed:0, error:0, running:0, queued:0};
+  for (const t of tests.values()) c[t.outcome] = (c[t.outcome] || 0) + 1;
+  $("valCounts").innerHTML = tests.size ? `<span>${pill("pass","PASS")} ${c.passed}</span><span>${pill("fail","FAIL")} ${c.failed + c.error}</span><span>${pill("running","running")} ${c.running}</span><span>${pill("queued","queued")} ${c.queued}</span>` : "";
+}
+async function pollVal() {
+  const r = await fetch(`/api/validation?since=${valSince}`); const d = await r.json();
+  valSince += d.events.length;
+  for (const e of d.events) {
+    if (e.type === "phase") $("valStatus").textContent = e.text;
+    else if (e.type === "pytest_collected") { tests.clear(); for (const id of e.nodeids) tests.set(id, {outcome:"queued", rule:e.rules[id] || ""}); }
+    else if (e.type === "pytest_start") { const t = tests.get(e.nodeid) || {}; t.outcome = "running"; tests.set(e.nodeid, t); }
+    else if (e.type === "pytest_finish") { const t = tests.get(e.nodeid) || {}; Object.assign(t, {outcome:e.outcome, rule:e.rule || t.rule, message:e.message, details:e.details, duration:e.duration_s}); tests.set(e.nodeid, t); }
+    else if (e.type === "validation_end") {
+      const s = e.summary || {}; const ok = e.verdict === "CORRECT";
+      $("valVerdict").innerHTML = `<div class="verdict ${ok ? "ok" : "bad"}">Suite verdict: ${esc(e.verdict || "NOT CORRECT (no results)")} - ${s.passed ?? 0} passed, ${(s.failed ?? 0) + (s.error ?? 0)} failed, exit code ${e.exit_code}. Results file: ${esc(e.results_file)}</div>`
+        + (e.summary ? "" : `<div class="err">${esc(e.log_tail)}</div>`);
+      $("valStatus").textContent = "Finished.";
+    } else if (e.type === "error") $("valVerdict").innerHTML += `<div class="err">${esc(e.text)}\n${esc(e.details)}</div>`;
+  }
+  renderVal();
+  if (!d.running && d.events.some(e => e.type === "job_end")) { clearInterval(valTimer); valTimer = null; $("runVal").disabled = false; }
+}
+$("runVal").onclick = async () => {
+  $("runVal").disabled = true; tests.clear(); renderVal(); $("valVerdict").innerHTML = ""; valSince = 0;
+  await fetch("/api/validation/start", {method: "POST"});
+  if (!valTimer) valTimer = setInterval(pollVal, 500);
+};
+
+/* ---------------- simulation ---------------- */
+let simSince = 0, simTimer = null;
+const FIELDS = ["status", "net_total", "effective_discount_pct", "approver_id", "specialist_review_flags", "duplicate_of"];
+const flagLines = (row) => JSON.stringify([...new Set((row?.specialist_review_flags || []).map(f => f.line))].sort());
+function cmpTable(exp, act) {
+  return `<table class="cmp"><tr><th>field</th><th>expected (validator)</th><th>actual (service)</th><th></th></tr>` + FIELDS.map(f => {
+    let e = exp[f], a = act ? act[f] : undefined, same;
+    if (f === "specialist_review_flags") { same = act && flagLines(exp) === flagLines(act); e = "lines " + flagLines(exp); a = act ? "lines " + flagLines(act) + "  " + short(act[f], 300) : "-"; }
+    else if (typeof e === "number") same = typeof a === "number" && Math.abs(a - e) < (f === "net_total" ? 0.0001 : 0.0051);
+    else same = a === e;
+    return `<tr><td>${f}</td><td>${esc(short(e))}</td><td>${esc(short(a, 400))}</td><td class="${same ? "ok" : "bad"}">${same ? "match" : "MISMATCH"}</td></tr>`;
+  }).join("") + `</table>`;
+}
+const auditLine = (e) => `<div>${esc(e.at)} | <b>${esc(e.actor)}</b> | ${esc(e.action)} | before ${esc(short(e.before, 160))} -> after ${esc(short(e.after, 200))}</div>`;
+function draftCard(id) { let el = document.getElementById("d-" + id); if (!el) { el = document.createElement("div"); el.className = "card"; el.id = "d-" + id; $("simDrafts").appendChild(el); } return el; }
+async function pollSim() {
+  const r = await fetch(`/api/simulation?since=${simSince}`); const d = await r.json();
+  simSince += d.events.length;
+  for (const e of d.events) {
+    if (e.type === "phase") $("simPhases").insertAdjacentHTML("beforeend", `<div class="phase">- ${esc(e.text)}</div>`);
+    else if (e.type === "draft_start") {
+      const el = draftCard(e.draft_id);
+      el.innerHTML = `<h3>${esc(e.draft_id)} <span class="meta">(${e.index}/${e.total}) ${esc(e.customer_id)}, ${esc(e.rfq_id)}, ${e.lines} lines, proposed ${e.discount}%</span> <span class="st">${pill("running", "processing")}</span></h3>`
+        + `<div class="meta">Audit trail from GET /audit?draft_id=${esc(e.draft_id)}, live:</div><div class="audit"></div><div class="res"></div>`;
+      el.dataset.expected = JSON.stringify(e.expected); el.scrollIntoView({block: "nearest"});
+    } else if (e.type === "audit") draftCard(e.draft_id).querySelector(".audit").insertAdjacentHTML("beforeend", auditLine(e.entry));
+    else if (e.type === "progress") draftCard(e.draft_id).querySelector(".st").innerHTML = pill("running", `processing ${e.elapsed}s`);
+    else if (e.type === "draft_result") {
+      const el = draftCard(e.draft_id);
+      el.querySelector(".st").innerHTML = (e.match ? pill("pass", "MATCH") : pill("fail", "MISMATCH")) + ` <span class="meta">${e.seconds}s</span>`;
+      el.querySelector(".res").innerHTML = cmpTable(e.expected, e.actual) + (e.problems.length ? `<div class="why"><b>Reason:</b><pre>${esc(e.problems.join("\n"))}</pre></div>` : "");
+    } else if (e.type === "step") {
+      const st = typeof e.body === "object" && e.body ? (e.body.approval_state ?? e.body.detail ?? "") : e.body;
+      $("simSteps").insertAdjacentHTML("beforeend", `<div class="card"><h3>Step ${e.n}. ${esc(e.title)} ${e.match ? pill("pass", "as expected") : pill("fail", "UNEXPECTED")}</h3>`
+        + `<div>POST /quotes/${esc(e.draft_id)}/decision, X-Actor-Id: <b>${esc(e.actor)}</b>, decision: ${esc(e.decision)}</div>`
+        + `<div>Expected HTTP <b>${e.expected_status}</b>, got <b>${e.status}</b>${e.approval_state ? `, approval_state <b>${esc(e.approval_state)}</b>` : ` - ${esc(short(st, 200))}`}</div>`
+        + `<div class="meta">${esc(e.why)}</div>`
+        + `<div class="meta">Audit entries this request produced (${e.audit.length}):</div><div class="audit">${e.audit.map(auditLine).join("") || "<div>(none)</div>"}</div></div>`);
+      $("simSteps").lastElementChild.scrollIntoView({block: "nearest"});
+    } else if (e.type === "simulation_end") {
+      const ok = e.verdict === "CORRECT";
+      $("simVerdict").innerHTML = `<div class="verdict ${ok ? "ok" : "bad"}">Simulation${e.outage ? " (stock API outage)" : ""}: ${esc(e.verdict)} - drafts matching the validator ${e.drafts_matched}/${e.drafts_total}, approval steps as expected ${e.steps_matched}/${e.steps_total}</div>`;
+    } else if (e.type === "error") $("simPhases").insertAdjacentHTML("beforeend", `<div class="err">${esc(e.text)}\n${esc(e.details)}</div>`);
+  }
+  if (!d.running && d.events.some(e => e.type === "job_end")) { clearInterval(simTimer); simTimer = null; $("runSim").disabled = false; }
+}
+$("runSim").onclick = async () => {
+  $("runSim").disabled = true; ["simVerdict", "simPhases", "simDrafts", "simSteps"].forEach(id => $(id).innerHTML = ""); simSince = 0;
+  await fetch("/api/simulation/start", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({outage: $("outage").checked})});
+  if (!simTimer) simTimer = setInterval(pollSim, 500);
+};
+
+/* show the last results file, if any, until a new run starts */
+fetch("/api/last-results").then(r => r.json()).then(d => {
+  if (!d || tests.size) return;
+  for (const t of d.tests) tests.set(t.nodeid, {outcome: t.outcome, rule: t.rule, message: t.message, details: t.details, duration: t.duration_s});
+  renderVal();
+  const ok = d.suite_verdict === "CORRECT";
+  $("valVerdict").innerHTML = `<div class="verdict ${ok ? "ok" : "bad"}">Last run (${esc(d.generated_at)}): ${esc(d.suite_verdict)} - ${d.summary.passed} passed, ${d.summary.failed + d.summary.error} failed</div>`;
+});
+</script>
+</body>
+</html>

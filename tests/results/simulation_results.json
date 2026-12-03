@@ -1,0 +1,398 @@
+{
+  "outage": false,
+  "drafts": [
+    {
+      "draft_id": "DQ-24101",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24101",
+        "status": "specialist_only",
+        "net_total": 435.23,
+        "effective_discount_pct": 8.0,
+        "approver_id": null,
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24101",
+        "status": "specialist_only",
+        "net_total": 435.23,
+        "effective_discount_pct": 8.0,
+        "approver_id": null,
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24102",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24102",
+        "status": "approver_required",
+        "net_total": 132.46,
+        "effective_discount_pct": 18.0,
+        "approver_id": "U01",
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24102",
+        "status": "approver_required",
+        "net_total": 132.46,
+        "effective_discount_pct": 18.0,
+        "approver_id": "U01",
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24103",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24103",
+        "status": "approver_required",
+        "net_total": 728.8,
+        "effective_discount_pct": 26.22,
+        "approver_id": "U05",
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "part RL120374 not found in stock API"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24103",
+        "status": "approver_required",
+        "net_total": 728.8,
+        "effective_discount_pct": 26.22,
+        "approver_id": "U05",
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "not found in stock API"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24104",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24104",
+        "status": "approver_required",
+        "net_total": 2191.0,
+        "effective_discount_pct": 30.0,
+        "approver_id": "U05",
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "stock reading is 49.5 h old (limit 24 h)"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24104",
+        "status": "approver_required",
+        "net_total": 2191.0,
+        "effective_discount_pct": 30.0,
+        "approver_id": "U05",
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "stock reading older than 24 h"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24105",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24105",
+        "status": "specialist_only",
+        "net_total": 471.2,
+        "effective_discount_pct": 5.0,
+        "approver_id": null,
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "extraction confidence 0.62"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24105",
+        "status": "specialist_only",
+        "net_total": 471.2,
+        "effective_discount_pct": 5.0,
+        "approver_id": null,
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "extraction confidence 0.62"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24106",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24106",
+        "status": "approver_required",
+        "net_total": 47652.0,
+        "effective_discount_pct": 5.0,
+        "approver_id": "U04",
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24106",
+        "status": "approver_required",
+        "net_total": 47652.0,
+        "effective_discount_pct": 5.0,
+        "approver_id": "U04",
+        "specialist_review_flags": [],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24107",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24107",
+        "status": "approver_required",
+        "net_total": 456.54,
+        "effective_discount_pct": 15.38,
+        "approver_id": "U01",
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "contract price expired 2025-12-31; list price used"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24107",
+        "status": "approver_required",
+        "net_total": 456.54,
+        "effective_discount_pct": 15.38,
+        "approver_id": "U01",
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "expired contract price, list price used"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24108",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24108",
+        "status": "specialist_only",
+        "net_total": 1517.4,
+        "effective_discount_pct": 10.0,
+        "approver_id": null,
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "out of stock in all warehouses (backorder, substitute or remove)"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24108",
+        "status": "specialist_only",
+        "net_total": 1517.4,
+        "effective_discount_pct": 10.0,
+        "approver_id": null,
+        "specialist_review_flags": [
+          {
+            "line": 1,
+            "reason": "out of stock in all warehouses"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24109",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24109",
+        "status": "approver_required",
+        "net_total": 1409.86,
+        "effective_discount_pct": 18.36,
+        "approver_id": "U04",
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "extraction confidence 0.79"
+          },
+          {
+            "line": 6,
+            "reason": "stock reading is 49.5 h old (limit 24 h)"
+          }
+        ],
+        "duplicate_of": null
+      },
+      "expected": {
+        "draft_id": "DQ-24109",
+        "status": "approver_required",
+        "net_total": 1409.86,
+        "effective_discount_pct": 18.36,
+        "approver_id": "U04",
+        "specialist_review_flags": [
+          {
+            "line": 3,
+            "reason": "extraction confidence 0.79"
+          },
+          {
+            "line": 6,
+            "reason": "stock reading older than 24 h"
+          }
+        ],
+        "duplicate_of": null
+      }
+    },
+    {
+      "draft_id": "DQ-24110",
+      "match": true,
+      "problems": [],
+      "actual": {
+        "draft_id": "DQ-24110",
+        "status": "duplicate",
+        "net_total": 132.46,
+        "effective_discount_pct": 18.0,
+        "approver_id": null,
+        "specialist_review_flags": [],
+        "duplicate_of": "DQ-24102"
+      },
+      "expected": {
+        "draft_id": "DQ-24110",
+        "status": "duplicate",
+        "net_total": 132.46,
+        "effective_discount_pct": 18.0,
+        "approver_id": null,
+        "specialist_review_flags": [],
+        "duplicate_of": "DQ-24102"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "title": "Manager tries before the specialist",
+      "draft_id": "DQ-24106",
+      "actor": "U04",
+      "decision": "approve",
+      "expected_status": 403,
+      "status": 403,
+      "match": true,
+      "approval_state": null
+    },
+    {
+      "title": "Specialist approves",
+      "draft_id": "DQ-24106",
+      "actor": "S02",
+      "decision": "approve",
+      "expected_status": 200,
+      "status": 200,
+      "match": true,
+      "approval_state": "pending_approver"
+    },
+    {
+      "title": "Out-of-office manager U02 tries",
+      "draft_id": "DQ-24106",
+      "actor": "U02",
+      "decision": "approve",
+      "expected_status": 403,
+      "status": 403,
+      "match": true,
+      "approval_state": null
+    },
+    {
+      "title": "Backup U04 approves",
+      "draft_id": "DQ-24106",
+      "actor": "U04",
+      "decision": "approve",
+      "expected_status": 200,
+      "status": 200,
+      "match": true,
+      "approval_state": "approved"
+    },
+    {
+      "title": "Decision on the duplicate",
+      "draft_id": "DQ-24110",
+      "actor": "S01",
+      "decision": "approve",
+      "expected_status": 409,
+      "status": 409,
+      "match": true,
+      "approval_state": null
+    },
+    {
+      "title": "Specialist approves the VP quote",
+      "draft_id": "DQ-24104",
+      "actor": "S01",
+      "decision": "approve",
+      "expected_status": 200,
+      "status": 200,
+      "match": true,
+      "approval_state": "pending_approver"
+    },
+    {
+      "title": "VP rejects",
+      "draft_id": "DQ-24104",
+      "actor": "U05",
+      "decision": "reject",
+      "expected_status": 200,
+      "status": 200,
+      "match": true,
+      "approval_state": "rejected"
+    },
+    {
+      "title": "Decision after the reject",
+      "draft_id": "DQ-24104",
+      "actor": "U05",
+      "decision": "approve",
+      "expected_status": 409,
+      "status": 409,
+      "match": true,
+      "approval_state": null
+    },
+    {
+      "title": "Specialist approves a specialist-only quote",
+      "draft_id": "DQ-24101",
+      "actor": "S02",
+      "decision": "approve",
+      "expected_status": 200,
+      "status": 200,
+      "match": true,
+      "approval_state": "approved"
+    }
+  ],
+  "drafts_matched": 10,
+  "steps_matched": 9,
+  "verdict": "CORRECT"
+}
