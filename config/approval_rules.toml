@@ -1,0 +1,46 @@
+# Ridgeline quote approval rules (source: approval_rules.md).
+# Change thresholds, tiers or roles here; no code change needed.
+# The running service picks up a saved change before its next action (no restart). The file is
+# validated first: a file with problems is rejected and the previous rules stay active.
+# Bump `version` with every change: it is recorded, with a hash of this file, on every routed quote.
+version = "2026-10-12.1"
+owner = "Sales Operations"
+
+# Business clock used for contract validity, staleness and out-of-office checks.
+# Override with --now or BUSINESS_NOW. The policy says to assume Monday 2026-10-12 09:30 Central.
+default_now = "2026-10-12T09:30:00-05:00"
+
+[review]
+low_confidence_below = 0.85      # rule 8
+stock_max_age_hours = 24         # rule 10
+export_max_age_hours = 36        # rule 10
+flag_expired_contract = true     # rule 4
+
+[duplicates]
+window_hours = 24                # rule 11
+
+# Approval tiers, most senior first. The first tier whose condition matches wins.
+# A tier matches when effective discount (%) > discount_over OR net total >= net_total_at_least.
+# If no tier matches, the quote is specialist_only (rule 1: a specialist always signs off).
+[[tiers]]
+name = "vp_sales"
+role = "vp_sales"
+region_scoped = false
+discount_over = 25
+
+[[tiers]]
+name = "regional_manager"
+role = "regional_manager"
+region_scoped = true             # manager of the customer's region
+discount_over = 15
+net_total_at_least = 25000
+
+[specialist]
+role = "quote_specialist"
+
+[stock_api]
+max_attempts = 4                 # 1 call + 3 retries before "unavailable"
+timeout_seconds = 3
+backoff_seconds = 0.5            # used when the API gives no retry_after_seconds
+max_wait_seconds = 2             # cap for retry_after_seconds / backoff
+batch_size = 50                  # API maximum per call

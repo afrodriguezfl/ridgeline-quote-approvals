@@ -47,3 +47,6 @@ desktop.ini
 # Deliverables are committed on purpose: README.md, .chat-history/,
 # outputs/routing_results.json and .env.example. Do not add ignore rules
 # that match them.
+
+# Local demo outputs (not deliverables)
+data/
