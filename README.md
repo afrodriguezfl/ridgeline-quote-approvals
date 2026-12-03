@@ -79,20 +79,71 @@ CLI flags (`--drafts --out --data-dir --rules --now --stock-url --state-db --res
 
 ```mermaid
 flowchart LR
-    X[RFQ extraction service] -->|draft quotes| Q[(Queue)]
-    Q --> R[Quote routing service]
-    R -->|read-only| RDB[(Reporting DB replica<br/>nightly export from SAP)]
-    R -->|read-only, retries| S[Stock API<br/>hourly]
-    R --> DB[(Service DB<br/>quotes, approvals, audit)]
-    R -->|notify| N[Teams / email]
-    SP[Quote specialist] -->|review + approve| UI[Approval UI / API]
-    M[Regional manager / VP<br/>or backup] -->|approve / reject| UI
-    UI --> R
-    R -->|approved quotes only| OUT[Send to customer]
-    SAP[(SAP - system of record)] -.->|nightly export| RDB
+    EXT["RFQ extraction service<br/>(other team)"]
+    SAP[("SAP on premises<br/>system of record")]
+    SSO["Company workspace login<br/>(SSO)"]
+    NOTIF["Slack / Mattermost / email<br/>approval requests + reminders"]
+    SPEC["Quote specialist"]
+    MGR["Regional manager / VP<br/>or backup"]
+    OPS["Sales reps / Ops team"]
+
+    subgraph AWS["Ridgeline infrastructure (AWS), private network, no public access"]
+        subgraph HOST["Server next to the reporting DB replica"]
+            SVC["Quote routing service<br/>(Docker container)"]
+            PG[("Postgres<br/>quotes, approvals, audit")]
+        end
+        RDB[("Reporting DB replica<br/>read-only user")]
+        STOCK["Stock API<br/>hourly, read-only"]
+        MON["Monitoring + alerts<br/>dashboards"]
+    end
+
+    SAP -. "nightly export" .-> RDB
+    EXT -->|"draft quotes"| SVC
+    SVC -->|"SELECT only"| RDB
+    SVC -->|"GET only, retries"| STOCK
+    SVC --> PG
+    SVC -->|"metrics + logs"| MON
+    SVC -->|"notify"| NOTIF
+    SSO -. "login" .-> SVC
+    SPEC -->|"review + approve"| SVC
+    MGR -->|"approve / reject"| SVC
+    SVC -->|"approved quote only"| OPS
+    OPS -. "SAP integration built later by Ops, outside this service" .-> SAP
 ```
 
-- **Deploy and run:** a container behind company SSO (replacing `X-Actor-Id`). Postgres instead of SQLite. A queue between extraction and routing so resubmissions are absorbed.
-- **Reliability:** a circuit breaker on the stock API, alerts when the reporting export is older than 36 h, and a dead-letter queue for drafts that fail.
-- **Audit and security:** an append-only audit store with retention. Secrets come from a vault, never from the repo.
-- **Still no SAP writes:** approved quotes go out through the existing sending channel; SAP stays read-only through the reporting replica.
+- **How we run it at Ridgeline**
+  - The extraction service sends each draft to the routing service.
+  - The service prices it, checks stock, flags it and routes it.
+  - The specialist, then the manager or VP (or their backup), approve in the service. They log in with the company workspace account.
+  - Ridgeline IT runs the server; Sales Operations owns `config/approval_rules.toml` (changed through a reviewed pull request).
+  - Every action lands in the audit log, so Ridgeline has the full record of who approved what, and when.
+- **How it is deployed**
+  - One Docker container plus Postgres, inside Ridgeline's own infrastructure (most likely AWS).
+  - It runs on the same server, or at least the same private network, as the reporting DB replica and the stock API, so read access stays internal. It has no public endpoint.
+  - Secrets (the DB password) come from the environment or the cloud secret store, never from the repo.
+  - Postgres replaces SQLite. In production the service reads the replica directly instead of the CSV export.
+- **How it connects without ever writing to SAP**
+  - The reporting replica is read through a database user that has **SELECT only**, so a write is impossible at the database level as well as in the code (today it is opened `mode=ro`).
+  - The stock API is called with GET only.
+  - The service has no SAP credentials at all.
+  - An approved quote goes to the sales rep or Ops team as a package (quote, approvals, audit trail). The Ops team builds the SAP integration later, outside this service.
+- **What we monitor**
+  - **Draft-to-approval time** (the main metric), from the audit timestamps, by tier, region and approver, at p50 and p90. Today about 30% of quotes wait 4 to 6 hours for a manager; the goal is to cut that wait, with an alert when a quote has waited too long.
+  - **Stock API health:** failure rate, retries per call, the share of quotes flagged "stock unavailable", and an alert on an outage.
+  - **Data freshness:** an alert when the reporting export is older than 36 hours.
+  - **Approver load:** the share of quotes per manager and per tier, and how often backups are used. If managers are overloaded, Sales leadership can decide whether the discount thresholds are too strict and give the specialists more.
+  - **Quality signals:** low-confidence lines, duplicates from the extraction team, refused approval attempts, and rules changes.
+- **Release**
+  - CI builds the Docker image and runs the validator test suite as a gate. Releases are tagged, and each release records the version of the rules file.
+  - **Pilot in one region, in shadow mode first:**
+    - The service routes every draft in parallel, while the current manual process stays in charge and no approver is notified.
+    - We compare its routing and timings with what actually happened.
+  - Then it goes live in that region, and then to the other regions.
+  - **Rollback** means switching the service off and going back to the manual process. Nothing in SAP changes either way.
+- **What we can do in 2 more weeks**
+  - **Notifications and reminders** in the company channels (Slack, Mattermost and email): an approval request with a link, a reminder when a quote waits, and escalation to the backup.
+  - **Company login (SSO)** replacing the `X-Actor-Id` stub; roles come from the directory.
+  - **Postgres** on the same server, with migrations.
+  - **A simple approval screen** for specialists and managers.
+  - **Approved-quote handoff to Ops:** an export or webhook that the Ops team can build its SAP integration on.
+  - **A draft-to-approval dashboard,** plus a circuit breaker on the stock API so an outage fails fast.
